@@ -1,0 +1,27 @@
+info:
+  name: "create a promocode "
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/api/promocodes
+  body:
+    type: json
+    data: |-
+      {
+        "code": "FLAT500",
+        "discountType": "FIXED_AMOUNT",
+        "discountValue": 500,
+        "expiryDate": "2026-12-31",
+        "maxUsage": 50
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6WyJST0xFX0FETUlOIl0sInN1YiI6ImFkbWluQHRlc3QuY29tIiwiaWF0IjoxNzcyMDYwMjcxLCJleHAiOjE3NzIwNjM4NzF9.2rYxDJzFRXW8X2Lo6Najn1_7k7_vaMG03dtlF5mJtxM
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

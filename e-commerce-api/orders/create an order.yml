@@ -1,0 +1,25 @@
+info:
+  name: "create an order "
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/api/orders
+  body:
+    type: json
+    data: |-
+      {
+        "items": [
+          { "productId": 1, "quantity": 1 }
+        ]
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6WyJST0xFX0NVU1RPTUVSIl0sInN1YiI6InhqdWRnZTIwMjRAZ21haWwuY29tIiwiaWF0IjoxNzcyMDYxNTk2LCJleHAiOjE3NzIwNjUxOTZ9.zU25R6Ri7Jc71Z1PkHQWn167Zd6nAmFlqUIsJihbvMU
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
