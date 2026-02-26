@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Email Verification</title>
+</head>
+<body>
+<h2>مرحبا <span th:text="${name}">User</span>!</h2>
+<p>شكراً لتسجيلك في موقعنا. لتأكيد بريدك الإلكتروني، اضغط على الرابط التالي:</p>
+<a th:href="${verificationUrl}" target="_blank">تأكيد البريد</a>
+<p>إذا لم تقم بالتسجيل، تجاهل هذا الإيميل.</p>
+</body>
+</html>

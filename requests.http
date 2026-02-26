@@ -1,0 +1,412 @@
+### ============================================================
+### Global Variables
+### ============================================================
+
+@host = http://localhost:8080
+
+
+### ============================================================
+###                    1. AUTH APIs (Public)
+### ============================================================
+
+
+### Register — First User (becomes ADMIN)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Admin User",
+  "email": "admin@test.com",
+  "password": "123456"
+}
+
+### Register — Second User (becomes CUSTOMER)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ahmed",
+  "email": "ahmed@test.com",
+  "password": "123456"
+}
+
+### Register — Validation Error (invalid fields)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "password": "12"
+}
+
+### Register — Duplicate Email (409)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ahmed Again",
+  "email": "ahmed@test.com",
+  "password": "123456"
+}
+
+### Login — Admin (saves token automatically)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "123456"
+}
+
+> {%
+    client.global.set("auth_token", response.body.accessToken);
+    client.log("Admin JWT token saved.");
+%}
+
+### Login — Customer (saves token automatically)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ahmed@test.com",
+  "password": "123456"
+}
+
+> {%
+    client.global.set("auth_token", response.body.accessToken);
+    client.log("Customer JWT token saved.");
+%}
+
+### Login — Invalid Credentials (401)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ahmed@test.com",
+  "password": "wrongpassword"
+}
+
+
+### ============================================================
+###                2. PRODUCT APIs (ADMIN only)
+### ============================================================
+
+
+### Create Product — Laptop
+POST {{host}}/api/products
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Laptop",
+  "price": 15000,
+  "stock": 20
+}
+
+### Create Product — Wireless Mouse
+POST {{host}}/api/products
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Wireless Mouse",
+  "price": 250,
+  "stock": 50
+}
+
+### Create Product — Validation Error (400)
+POST {{host}}/api/products
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "",
+  "price": -5,
+  "stock": -1
+}
+
+### Create Product — No Token (401)
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Unauthorized Product",
+  "price": 100,
+  "stock": 10
+}
+
+### Get All Products
+GET {{host}}/api/products
+Authorization: Bearer {{auth_token}}
+
+### Update Product (id = 1)
+PUT {{host}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Gaming Laptop",
+  "price": 16000,
+  "stock": 15
+}
+
+### Update Product — Not Found (404)
+PUT {{host}}/api/products/9999
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "name": "Ghost Product",
+  "price": 999,
+  "stock": 1
+}
+
+### Delete Product (id = 2)
+DELETE {{host}}/api/products/2
+Authorization: Bearer {{auth_token}}
+
+### Delete Product — Not Found (404)
+DELETE {{host}}/api/products/9999
+Authorization: Bearer {{auth_token}}
+
+
+### ============================================================
+###              3. PROMOCODE APIs (ADMIN only)
+### ============================================================
+
+
+### Create Promocode — Percentage Discount
+POST {{host}}/api/promocodes
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "SALE10",
+  "discountType": "PERCENTAGE",
+  "discountValue": 10,
+  "expiryDate": "2026-12-31",
+  "maxUsage": 100
+}
+
+### Create Promocode — Fixed Amount Discount
+POST {{host}}/api/promocodes
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "FLAT500",
+  "discountType": "FIXED_AMOUNT",
+  "discountValue": 500,
+  "expiryDate": "2026-12-31",
+  "maxUsage": 50
+}
+
+### Create Promocode — Duplicate Code (409)
+POST {{host}}/api/promocodes
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "SALE10",
+  "discountType": "PERCENTAGE",
+  "discountValue": 20,
+  "expiryDate": "2026-12-31",
+  "maxUsage": 50
+}
+
+### Create Promocode — Validation Error (400)
+POST {{host}}/api/promocodes
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "",
+  "discountType": null,
+  "discountValue": -10,
+  "expiryDate": "2020-01-01",
+  "maxUsage": 0
+}
+
+### Create Promocode — Customer Forbidden (403)
+# Run this AFTER logging in as CUSTOMER to verify access denial
+POST {{host}}/api/promocodes
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "HACK",
+  "discountType": "PERCENTAGE",
+  "discountValue": 99,
+  "expiryDate": "2026-12-31",
+  "maxUsage": 1
+}
+
+### Update Promocode (id = 1)
+PUT {{host}}/api/promocodes/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "SALE20",
+  "discountType": "PERCENTAGE",
+  "discountValue": 20,
+  "expiryDate": "2027-06-30",
+  "maxUsage": 200
+}
+
+### Update Promocode — Not Found (404)
+PUT {{host}}/api/promocodes/9999
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "GHOST",
+  "discountType": "PERCENTAGE",
+  "discountValue": 5,
+  "expiryDate": "2026-12-31",
+  "maxUsage": 10
+}
+
+### Update Promocode — Duplicate Code (409)
+
+PUT {{host}}/api/promocodes/1
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "code": "FLAT500",
+  "discountType": "PERCENTAGE",
+  "discountValue": 15,
+  "expiryDate": "2026-12-31",
+  "maxUsage": 50
+}
+
+### Delete Promocode (id = 2)
+DELETE {{host}}/api/promocodes/2
+Authorization: Bearer {{auth_token}}
+
+### Delete Promocode — Not Found (404)
+DELETE {{host}}/api/promocodes/9999
+Authorization: Bearer {{auth_token}}
+
+
+### ============================================================
+###          4. ORDER APIs (CUSTOMER creates, both list)
+### ============================================================
+
+
+### Create Order — With Promocode
+# Requires CUSTOMER token
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ],
+  "promoCode": "SALE10"
+}
+
+### Create Order — Without Promocode
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": 1, "quantity": 1 }
+  ]
+}
+
+### Create Order — Multiple Items
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": 1, "quantity": 1 },
+    { "productId": 2, "quantity": 3 }
+  ],
+  "promoCode": "FLAT500"
+}
+
+### Create Order — Product Not Found (404)
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": 9999, "quantity": 1 }
+  ]
+}
+
+### Create Order — Insufficient Stock (409)
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": 1, "quantity": 99999 }
+  ]
+}
+
+### Create Order — Invalid Promocode (404)
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": 1, "quantity": 1 }
+  ],
+  "promoCode": "DOESNOTEXIST"
+}
+
+### Create Order — Validation Error: Empty Items (400)
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": []
+}
+
+### Create Order — Validation Error: Bad Item (400)
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": null, "quantity": 0 }
+  ]
+}
+
+### Create Order — Admin Forbidden (403)
+# Run this AFTER logging in as ADMIN — only CUSTOMER can create orders
+POST {{host}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "items": [
+    { "productId": 1, "quantity": 1 }
+  ]
+}
+
+### List Orders — Default Pagination
+GET {{host}}/api/orders?page=0&size=10
+Authorization: Bearer {{auth_token}}
+
+### List Orders — Custom Pagination & Sort
+GET {{host}}/api/orders?page=0&size=5&sort=createdAt,desc
+Authorization: Bearer {{auth_token}}
+
+### List Orders — No Token (401)
+GET {{host}}/api/orders
+
