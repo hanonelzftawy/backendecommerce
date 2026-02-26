@@ -1,0 +1,32 @@
+info:
+  name: get orders
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://localhost:8080/api/orders?page=0&size=10
+  params:
+    - name: page
+      value: "0"
+      type: query
+    - name: size
+      value: "10"
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+        "items": [
+          { "productId": 1, "quantity": 1 }
+        ]
+      }
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiJ9.eyJyb2xlcyI6WyJST0xFX0FETUlOIl0sInN1YiI6ImFkbWluQHRlc3QuY29tIiwiaWF0IjoxNzcyMDYwMjcxLCJleHAiOjE3NzIwNjM4NzF9.2rYxDJzFRXW8X2Lo6Najn1_7k7_vaMG03dtlF5mJtxM
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
